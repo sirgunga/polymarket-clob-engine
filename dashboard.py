@@ -25,6 +25,29 @@ if mode == "Pro / Admin Live":
         st.sidebar.warning("Showing delayed Public Preview.")
 
 conn = sqlite3.connect(DB_PATH)
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS opportunities (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp REAL,
+        question TEXT,
+        yes_ask REAL,
+        no_ask REAL,
+        combined_cost REAL,
+        edge_pct REAL,
+        sim_profit_usd REAL,
+        sim_balance_usd REAL
+    )
+""")
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS bot_control (
+        id INTEGER PRIMARY KEY,
+        is_running INTEGER DEFAULT 1,
+        min_edge_pct REAL DEFAULT 1.5,
+        paper_balance REAL DEFAULT 1000.0
+    )
+""")
+conn.execute("INSERT OR IGNORE INTO bot_control (id, is_running, min_edge_pct, paper_balance) VALUES (1, 1, 1.5, 1000.0)")
+conn.commit()
 
 if is_pro:
     st.sidebar.subheader("Engine Controls")
@@ -67,3 +90,4 @@ if not df.empty:
         st.warning("Opportunities logged recently—waiting 5 minutes for Public Preview window.")
 else:
     st.warning("WebSocket engine is listening. Waiting for the first <$1.00 spread to log...")
+
