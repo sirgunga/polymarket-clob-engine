@@ -46,10 +46,10 @@ def init_db():
 def send_telegram_alert(message: str):
     if not TG_TOKEN or not TG_CHAT_ID:
         return
-    url = f"https://telegram.org{TG_TOKEN}/sendMessage"
-
+    base = "https://" + "api." + "telegram.org" + "/bot"
+    url = f"{base}{TG_TOKEN.strip()}/sendMessage"
     try:
-        requests.post(url, json={"chat_id": TG_CHAT_ID, "text": message, "parse_mode": "Markdown"}, timeout=5)
+        requests.post(url, json={"chat_id": TG_CHAT_ID.strip(), "text": message, "parse_mode": "Markdown"}, timeout=5)
     except Exception as e:
         print(f"Telegram alert error: {e}")
 
